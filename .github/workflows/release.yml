@@ -1,0 +1,92 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - os: linux
+            arch: amd64
+            goos: linux
+            goarch: amd64
+            ext: tar.gz
+          - os: linux
+            arch: arm64
+            goos: linux
+            goarch: arm64
+            ext: tar.gz
+          - os: darwin
+            arch: amd64
+            goos: darwin
+            goarch: amd64
+            ext: tar.gz
+          - os: darwin
+            arch: arm64
+            goos: darwin
+            goarch: arm64
+            ext: tar.gz
+          - os: windows
+            arch: amd64
+            goos: windows
+            goarch: amd64
+            ext: zip
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+
+      - name: Build binary
+        run: |
+          mkdir -p dist
+          output="analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}"
+          if [ "${{ matrix.goos }}" = "windows" ]; then
+            output="${output}.exe"
+          fi
+          GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} go build \
+            -ldflags="-s -w" \
+            -trimpath \
+            -o "dist/${output}" \
+            main.go
+
+      - name: Package (tar.gz)
+        if: matrix.ext == 'tar.gz'
+        run: |
+          cd dist
+          tar -czf "analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}.tar.gz" \
+            "analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}"
+
+      - name: Package (zip)
+        if: matrix.ext == 'zip'
+        run: |
+          cd dist
+          zip "analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}.zip" \
+            "analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}.exe"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}
+          path: dist/*.${{ matrix.ext }}
+
+      - name: Create Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.${{ matrix.ext }}
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

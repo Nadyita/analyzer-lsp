@@ -1,0 +1,15 @@
+# Rust build artifacts
+target/
+Cargo.lock
+
+# Go binary (downloaded automatically by extension)
+analyzer-lsp
+analyzer-lsp.exe
+
+# Debug symbols
+*.pdb
+*.dSYM/
+
+# OS files
+.DS_Store
+Thumbs.db
