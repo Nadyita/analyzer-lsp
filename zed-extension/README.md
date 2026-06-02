@@ -24,10 +24,15 @@ The extension will automatically download and install the correct binary for you
 
 On first run, the extension:
 
-1. Detects your platform (macOS/Linux/Windows) and architecture (x86_64/aarch64)
-2. Downloads the matching release asset from [GitHub Releases](https://github.com/nadybot/analyzer-lsp/releases)
+1. Detects your platform and architecture
+2. Downloads the matching asset from the **latest** GitHub release via:
+   ```
+   https://github.com/Nadyita/analyzer-lsp/releases/latest/download/analyzer-lsp-{arch}-{os}.{ext}
+   ```
 3. Extracts and installs the binary
 4. Caches it for future use
+
+GitHub automatically redirects `/latest/download/` to the actual newest release.
 
 ## Binary Resolution Order
 
@@ -37,7 +42,7 @@ The extension looks for `analyzer-lsp` in this order:
 2. **System PATH**
 3. **Cached download** (from previous automatic install)
 4. **Local workspace binary** (`analyzer-lsp` in project root)
-5. **GitHub Releases** (automatic download)
+5. **GitHub latest release** (automatic download)
 
 ## Configuration
 
@@ -70,11 +75,16 @@ See `analyzer-lsp.toml.example` in the project root for a complete example with 
 
 | Platform | Architecture | Status |
 |----------|--------------|--------|
-| Linux    | x86_64       | ✅     |
-| Linux    | aarch64      | ✅     |
-| macOS    | x86_64       | ✅     |
-| macOS    | aarch64      | ✅     |
-| Windows  | x86_64       | ✅     |
+| Linux    | amd64        | ✅     |
+| Linux    | arm64        | ✅     |
+| macOS    | amd64        | ✅     |
+| macOS    | arm64        | ✅     |
+| Windows  | amd64        | ✅     |
+
+Asset names follow the pattern: `analyzer-lsp-{arch}-{os}.{ext}`
+- Linux: `analyzer-lsp-amd64-linux.tar.gz`, `analyzer-lsp-arm64-linux.tar.gz`
+- macOS: `analyzer-lsp-amd64-darwin.tar.gz`, `analyzer-lsp-arm64-darwin.tar.gz`
+- Windows: `analyzer-lsp-amd64-windows.zip`
 
 ## Troubleshooting
 

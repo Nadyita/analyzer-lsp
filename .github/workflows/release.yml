@@ -14,30 +14,30 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: linux
-            arch: amd64
-            goos: linux
+          # Linux amd64
+          - goos: linux
             goarch: amd64
+            asset_name: analyzer-lsp-amd64-linux
             ext: tar.gz
-          - os: linux
-            arch: arm64
-            goos: linux
+          # Linux arm64
+          - goos: linux
             goarch: arm64
+            asset_name: analyzer-lsp-arm64-linux
             ext: tar.gz
-          - os: darwin
-            arch: amd64
-            goos: darwin
+          # macOS amd64
+          - goos: darwin
             goarch: amd64
+            asset_name: analyzer-lsp-amd64-darwin
             ext: tar.gz
-          - os: darwin
-            arch: arm64
-            goos: darwin
+          # macOS arm64
+          - goos: darwin
             goarch: arm64
+            asset_name: analyzer-lsp-arm64-darwin
             ext: tar.gz
-          - os: windows
-            arch: amd64
-            goos: windows
+          # Windows amd64
+          - goos: windows
             goarch: amd64
+            asset_name: analyzer-lsp-amd64-windows
             ext: zip
 
     steps:
@@ -51,7 +51,7 @@ jobs:
       - name: Build binary
         run: |
           mkdir -p dist
-          output="analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}"
+          output="${{ matrix.asset_name }}"
           if [ "${{ matrix.goos }}" = "windows" ]; then
             output="${output}.exe"
           fi
@@ -65,20 +65,18 @@ jobs:
         if: matrix.ext == 'tar.gz'
         run: |
           cd dist
-          tar -czf "analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}.tar.gz" \
-            "analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}"
+          tar -czf "${{ matrix.asset_name }}.tar.gz" "${{ matrix.asset_name }}"
 
       - name: Package (zip)
         if: matrix.ext == 'zip'
         run: |
           cd dist
-          zip "analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}.zip" \
-            "analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}.exe"
+          zip "${{ matrix.asset_name }}.zip" "${{ matrix.asset_name }}.exe"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: analyzer-lsp-${{ matrix.goarch }}-${{ matrix.goos }}
+          name: ${{ matrix.asset_name }}
           path: dist/*.${{ matrix.ext }}
 
       - name: Create Release
