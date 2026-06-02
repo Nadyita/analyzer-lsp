@@ -1,0 +1,90 @@
+# analyzer-lsp Example Configuration
+# Copy this file to analyzer-lsp.toml and adjust paths/commands to your setup.
+
+[global]
+# Default debounce for onChange tools in milliseconds.
+debounce_ms = 500
+# Default process timeout in seconds.
+timeout_seconds = 120
+
+# PHPStan - runs on save because it is typically slow.
+[[tools]]
+name = "phpstan"
+command = "phpstan"
+args = ["analyse", "--error-format=json", "--no-progress", "${INPUT}"]
+triggers = ["onSave"]
+# Override debounce (only relevant if triggers also include onChange).
+debounce_ms = 2000
+# Override timeout because PHPStan can be slow on large codebases.
+timeout_seconds = 300
+format = "json"
+# PHPStan reads from the file system, not stdin.
+stdin = false
+# Map JSON field names to internal fields.
+json_mapping = { file = "file", line = "line", column = "column", message = "message", severity = "severity" }
+# Map PHPStan severity strings to LSP severity values.
+severity_map = { error = "Error", warning = "Warning", notice = "Information" }
+# PHPStan returns exit code 1 when it finds errors, so we ignore exit codes.
+ignore_exit_code = true
+
+# Psalm - runs on save because it is typically slow.
+[[tools]]
+name = "psalm"
+command = "psalm"
+args = ["--output-format=json", "--no-progress", "${INPUT}"]
+triggers = ["onSave"]
+debounce_ms = 2000
+timeout_seconds = 300
+format = "json"
+stdin = false
+json_mapping = { file = "file", line = "line", column = "column", message = "message", severity = "severity" }
+severity_map = { error = "Error", info = "Information" }
+ignore_exit_code = true
+
+# Mago fast - runs on every change for quick feedback.
+[[tools]]
+name = "mago-fast"
+command = "mago"
+args = ["check", "${INPUT}"]
+triggers = ["onChange", "onSave"]
+# Faster debounce for interactive editing.
+debounce_ms = 300
+timeout_seconds = 60
+format = "custom"
+# Mago supports reading from stdin.
+stdin = true
+# Mago output format: path:line:column: message
+lint_format = "%f:%l:%c: %m"
+severity_map = { notice = "Information" }
+ignore_exit_code = true
+
+# Mago workspace - full codebase scan on save and at startup.
+[[tools]]
+name = "mago-workspace"
+command = "mago"
+args = ["check"]
+triggers = ["onSave", "onStart"]
+timeout_seconds = 60
+format = "custom"
+# No stdin, no ${INPUT} - scans the whole project.
+stdin = false
+lint_format = "%f:%l:%c: %m"
+severity_map = { notice = "Information" }
+ignore_exit_code = true
+
+# PHPStan workspace - full codebase scan at startup with cache clear.
+# Note: phpstan and phpstan-workspace share the same binary,
+# so they cannot run at the same time. The mutex is per binary.
+[[tools]]
+name = "phpstan-workspace"
+command = "phpstan"
+# Clear the cache before the first run.
+startup_command = "phpstan clear-result-cache"
+args = ["analyse", "--error-format=json", "--no-progress", "."]
+triggers = ["onStart", "onSave"]
+timeout_seconds = 300
+format = "json"
+stdin = false
+json_mapping = { file = "file", line = "line", column = "column", message = "message", severity = "severity" }
+severity_map = { error = "Error", warning = "Warning", notice = "Information" }
+ignore_exit_code = true

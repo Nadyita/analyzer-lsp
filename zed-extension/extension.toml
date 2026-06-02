@@ -1,0 +1,11 @@
+id = "analyzer-lsp"
+name = "analyzer-lsp"
+version = "0.1.0"
+schema_version = 2
+authors = ["Mark Reidel <nadyita@hodorraid.org>"]
+description = "Generic Language Server dispatcher for external static analysis tools like PHPStan, Psalm, Mago"
+repository = "https://github.com/nadybot/analyzer-lsp"
+
+[language_servers.analyzer-lsp]
+name = "analyzer-lsp"
+languages = ["PHP"]
